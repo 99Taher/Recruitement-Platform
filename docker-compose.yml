@@ -1,0 +1,59 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: recruitment_postgres
+    environment:
+      POSTGRES_DB: recruitment_db
+      POSTGRES_USER: recruiter
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: recruitment_ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: recruitment_backend
+    depends_on:
+      - postgres
+      - ollama
+    environment:
+      DATABASE_URL: postgresql://recruiter:${DB_PASSWORD}@postgres:5432/recruitment_db
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: llama3.2:1b
+      JWT_SECRET_KEY: ${JWT_SECRET}
+    volumes:
+      - cv_uploads:/app/uploads
+    ports:
+      - "8004:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: recruitment_frontend
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: http://backend:8000
+    ports:
+      - "3006:3000"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  ollama_data:
+  cv_uploads:
