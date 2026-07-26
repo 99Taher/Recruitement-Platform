@@ -142,7 +142,7 @@ export default function Home() {
           color: 'hsl(var(--text-muted))',
           fontSize: '0.9rem',
         }}>
-          &copy; {new Date().getFullYear()} AuraHire. Powered by LangGraph &amp; Ollama.
+          &copy; {new Date().getFullYear()} AuraHire. Powered by Bouhlel &amp; Taher.
         </footer>
       </main>
     </>
